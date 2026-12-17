@@ -1,49 +1,72 @@
-import { Runtime } from './components/Runtime';
-import { programs } from './data/programs';
+import { lazy } from 'react';
+import { Demo } from './components/Demo';
+import { Hero } from './components/Hero';
 import { job, products, profile, repos, skills } from './data/profile';
+import { XrayProvider, XrayToggle } from './xray/Xray';
+
+// Code splitting: each demo is its own chunk, fetched when you scroll near it.
+const Storefront = lazy(() => import('./demos/store/Storefront'));
+const Booking = lazy(() => import('./demos/booking/Booking'));
+const SurveyBuilder = lazy(() => import('./demos/survey/SurveyBuilder'));
 
 export default function App() {
   return (
-    <>
+    <XrayProvider>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="Vineet Arora, back to top">
-          Vineet Arora
-        </a>
-        <nav aria-label="Sections">
-          <a href="#work">Work</a>
-          <a href="#code">Code</a>
-          <a href="#skills">Skills</a>
-          <a href="#contact">Contact</a>
-        </nav>
+        <div className="site-header-inner">
+          <a className="wordmark" href="#top">
+            Vineet Arora
+          </a>
+          <nav aria-label="Sections">
+            <a href="#demos">Demos</a>
+            <a href="#work">Work</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          <XrayToggle />
+        </div>
       </header>
 
       <main id="main">
-        <section className="hero" id="top" aria-labelledby="hero-title">
-          <div className="hero-text">
-            <h1 id="hero-title">{profile.name}</h1>
-            <p className="hero-sub">Frontend engineer who knows what runs first.</p>
-            <p className="lede">
-              Three years shipping React and TypeScript at Jio Platforms, on products used by millions of customers. I care about how JavaScript really runs, so this page runs like it.
+        <Hero />
+
+        <section className="section demos" id="demos" aria-labelledby="demos-title">
+          <div className="section-head">
+            <h2 id="demos-title">Three things I build, rebuilt for you to try</h2>
+            <p>
+              Each one is modelled on the kind of flow I work on at Jio, rebuilt from scratch with made-up data. None of it is Jio’s
+              code or design.
             </p>
-            <div className="hero-actions">
-              <a className="button button-primary" href={`mailto:${profile.email}`}>
-                Email me
-              </a>
-              <a className="button" href={profile.resumes[0].href} download>
-                Download resume
-              </a>
-            </div>
-            <p className="hero-status">Open to {profile.lookingFor.charAt(0).toLowerCase() + profile.lookingFor.slice(1)}.</p>
           </div>
-          <Runtime programs={programs} />
+
+          <Demo
+            id="store"
+            title="A phone storefront with live pricing"
+            intro="Filter, sort, switch storage and apply offers: the price, savings and monthly instalment update as you go. Add a phone and the cart total follows."
+            patterns={['Redux Toolkit slices', 'Memoised selectors', 'React.memo cards', 'View Transitions on filter', 'Animated numbers']}
+            Component={Storefront}
+          />
+          <Demo
+            id="booking"
+            title="A booking flow that checks your area first"
+            intro="Type a pincode and it checks service after you stop typing. Then pick a day and slot, review and confirm. Try 999999 to see how it handles a failed request."
+            patterns={['useReducer wizard', 'Debounced custom hook', 'AbortController for stale requests', 'Inline validation', 'Step transitions']}
+            Component={Booking}
+          />
+          <Demo
+            id="survey"
+            title="A survey builder with a live preview"
+            intro="Edit, reorder and add questions on the left and the survey on the right updates as you type. Switch to results to see 40 sample answers charted."
+            patterns={['useReducer with typed actions', 'Controlled inputs', 'Derived state', 'Accessible radio groups', 'Animated bars']}
+            Component={SurveyBuilder}
+          />
         </section>
 
         <section className="section" id="work" aria-labelledby="work-title">
           <div className="section-head">
-            <h2 id="work-title">Work</h2>
+            <h2 id="work-title">Where I do this for real</h2>
             <p>
               {job.title}, {job.company}. {job.period}, {job.place}.
             </p>
@@ -56,33 +79,32 @@ export default function App() {
                   <p>{p.where}</p>
                 </div>
                 <p className="product-work">{p.work}</p>
-                {p.scale ? (
-                  <p className="product-scale">
-                    <strong>{p.scale.value}</strong>{' '}
-                    {p.scale.source ? (
-                      <a href={p.scale.source} target="_blank" rel="noreferrer">
-                        {p.scale.label}
-                      </a>
-                    ) : (
-                      p.scale.label
-                    )}
-                  </p>
-                ) : (
-                  <p className="product-scale" aria-hidden="true" />
-                )}
+                <p className="product-scale">
+                  {p.scale && (
+                    <>
+                      <strong>{p.scale.value}</strong>{' '}
+                      {p.scale.source ? (
+                        <a href={p.scale.source} target="_blank" rel="noreferrer">
+                          {p.scale.label}
+                        </a>
+                      ) : (
+                        p.scale.label
+                      )}
+                    </>
+                  )}
+                </p>
               </li>
             ))}
           </ul>
           <p className="footnote">
-            I built these with product, design, backend and QA teams. The numbers describe each product, not only my part
-            of it.
+            I built these with product, design, backend and QA teams. The numbers describe each product, not only my part of it.
           </p>
         </section>
 
         <section className="section" id="code" aria-labelledby="code-title">
           <div className="section-head">
-            <h2 id="code-title">Code you can read</h2>
-            <p>Practice and projects, in public, with the history to show it.</p>
+            <h2 id="code-title">Practice, in public</h2>
+            <p>The repos behind the skills, with the commit history to show it.</p>
           </div>
           <ul className="repos">
             {repos.map((r) => (
@@ -123,9 +145,7 @@ export default function App() {
 
         <section className="section contact" id="contact" aria-labelledby="contact-title">
           <h2 id="contact-title">Let’s talk</h2>
-          <p className="lede">
-            Hiring for a frontend or full-stack role? I can join within a month.
-          </p>
+          <p className="lede">Hiring a frontend or full-stack engineer in Mumbai, Bengaluru or Pune? I can join within a month.</p>
           <ul className="contact-links">
             <li>
               <a href={`mailto:${profile.email}`}>{profile.email}</a>
@@ -153,12 +173,12 @@ export default function App() {
 
       <footer className="site-footer">
         <p>
-          Built with React, TypeScript and Vite. Tested with Vitest. {profile.location}.{' '}
+          Built with React 19, TypeScript, Redux Toolkit and Vite. Tested with Vitest and Testing Library.{' '}
           <a href="https://github.com/vineethere/vineethere.github.io" target="_blank" rel="noreferrer">
-            Source
+            Source on GitHub
           </a>
         </p>
       </footer>
-    </>
+    </XrayProvider>
   );
 }

@@ -8,7 +8,7 @@ export const profile = {
   github: 'https://github.com/vineethere',
   linkedin: 'https://linkedin.com/in/vineet-arora-tech',
   location: 'Mumbai, India',
-  lookingFor: 'Frontend and full-stack roles in Mumbai, Pune, Bengaluru, Hyderabad or remote',
+  lookingFor: 'Open to frontend and full-stack roles in Mumbai, Bengaluru and Pune',
   resumes: [
     { label: 'Frontend resume (PDF)', href: '/Vineet_Arora_Resume_Frontend.pdf' },
     { label: 'Full-stack resume (PDF)', href: '/Vineet_Arora_Resume_FullStack.pdf' },
@@ -90,7 +90,7 @@ export const skills = [
   {
     heading: 'What I have built on my own',
     note: 'Linked above, with tests',
-    items: ['Node.js', 'Express', 'JWT and role-based access', 'Jest and Supertest', 'Vitest and Testing Library', 'Vite', 'GitHub Actions'],
+    items: ['Node.js', 'Express', 'JWT and role-based access', 'Jest and Supertest', 'Vitest and Testing Library', 'View Transitions API', 'GitHub Actions'],
   },
   {
     heading: 'What I am learning now',

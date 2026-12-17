@@ -1,33 +1,37 @@
 # vineethere.github.io
 
-My portfolio, built as a working model of the JavaScript event loop.
+My portfolio. Instead of screenshots, it has three small React apps you can use, modelled on the kinds of flows I build at Jio Platforms. Turn on **X-ray** in the header to see the component boundaries and how many times each one has rendered.
 
 **Live:** https://vineethere.github.io
 
-The hero is a small runtime. It steps through a four-line script about me, showing the call stack, microtask queue, task queue and timers, and the console prints my introduction in the order the event loop produces. Two more tabs load quizzes from my [BFE.dev solutions repo](https://github.com/vineethere/JavaScript-Quizes-Solved-bigfrontendDev-): you predict the output, run it, and see where your guess went wrong.
+All three demos are rebuilt from scratch with made-up products and data. None of it is Jio's code or design.
 
-## How it works
+## The demos
 
-- `src/lib/runtime.ts`: each program is a list of full snapshots (stack, queues, console, current line, one-line explanation). They are built from small deltas, so stepping backwards is just a lower index.
-- `src/data/programs.ts`: the three traces, written by hand.
-- `src/components/Runtime.tsx`: tabs, code view with the current line, the four lanes, console, step controls and the prediction check.
-- `src/lib/usePlayer.ts`: play/pause/step state. With `prefers-reduced-motion`, the intro shows its finished state instead of animating.
+| Demo | What you can do | What it shows |
+| --- | --- | --- |
+| Phone storefront | Filter by brand and price, sort, switch storage, apply exchange and bank offers, add to cart | Redux Toolkit slices, memoised selectors (`createSelector`), `React.memo` cards, View Transitions on filter changes, animated price and cart totals |
+| Booking flow | Enter a pincode, pick a day and slot, review, confirm | `useReducer` wizard, a debounced custom hook, `AbortController` for stale requests, error and retry states, step transitions |
+| Survey builder | Add, edit, reorder and remove questions; switch the preview to 40 sample answers | `useReducer` with typed actions, controlled inputs, derived state, an accessible radio group, animated result bars |
 
-## Keeping the traces honest
+Try pincode `400050` (Mumbai), `411001` (Pune) or `560034` (Bengaluru). `999999` simulates a failed request.
 
-The traces are hand-written, so a test runs every program for real in a Node `vm` context and checks that the trace ends with exactly the output JavaScript prints. Writing that test found a bug in the test itself: a stubbed `console.log` returned a value, which changed quiz 47's output. Real `console.log` returns `undefined`.
+## How it is built
+
+- `src/demos/*`: each demo is a lazy-loaded chunk. `Demo.tsx` mounts it only when it scrolls near the viewport (`IntersectionObserver`), with a skeleton while it loads.
+- `src/xray/Xray.tsx`: a context plus a wrapper that counts renders with a ref. With X-ray on, you can watch a memoised product card keep its count while the grid around it re-renders.
+- `src/demos/store/pricing.ts`: the pricing rules (exchange first, then a 10% bank offer capped at ₹1,500, then a 12-month EMI) are pure functions with their own tests.
+- Motion is CSS-first, with one orchestrated load moment in the hero. Everything respects `prefers-reduced-motion`.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # Vitest + Testing Library
+npm test         # Vitest + Testing Library (25 tests)
 npm run build    # typecheck + production build
 ```
 
 ## Stack
 
-React 19, TypeScript (strict), Vite, Vitest, Testing Library. No UI library. Fonts are self-hosted with Fontsource. GitHub Actions runs the tests and deploys to GitHub Pages on every push to `main`.
+React 19, TypeScript (strict), Redux Toolkit, Vite, Vitest, Testing Library. No UI library. Fonts are self-hosted with Fontsource. GitHub Actions runs the tests and deploys to GitHub Pages on every push to `main`.
 
-## Content
-
-Every number on the page can be checked: product figures link to their public source (Google Play, SKOCH), and repository counts match the linked repos.
+I'm open to frontend and full-stack roles in Mumbai, Bengaluru and Pune: [vineetarora2001@gmail.com](mailto:vineetarora2001@gmail.com).
