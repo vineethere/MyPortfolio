@@ -18,8 +18,8 @@ Try pincode `400050` (Mumbai), `411001` (Pune) or `560034` (Bengaluru). `999999`
 
 ## How it is built
 
-- `src/demos/*`: each demo is a lazy-loaded chunk. `Demo.tsx` mounts it only when it scrolls near the viewport (`IntersectionObserver`), with a skeleton while it loads.
-- `src/xray/Xray.tsx`: a context plus a wrapper that counts renders with a ref. With X-ray on, you can watch a memoised product card keep its count while the grid around it re-renders.
+- `src/demos/*`: each demo is a lazy-loaded chunk. `Demo.jsx` mounts it only when it scrolls near the viewport (`IntersectionObserver`), with a skeleton while it loads.
+- `src/xray/Xray.jsx`: a context plus a wrapper that counts renders with a ref. With X-ray on, you can watch a memoised product card keep its count while the grid around it re-renders.
 - `src/demos/store/pricing.ts`: the pricing rules (exchange first, then a 10% bank offer capped at ₹1,500, then a 12-month EMI) are pure functions with their own tests.
 - The hero is a phone that plays miniature versions of the three demos on a loop (pauses on hover). Motion is CSS-first. Everything respects `prefers-reduced-motion`.
 
