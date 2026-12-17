@@ -1,22 +1,16 @@
-import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
-
-type XrayState = { on: boolean; toggle: () => void };
-
-const XrayContext = createContext<XrayState>({ on: false, toggle: () => {} });
-
-export function XrayProvider({ children }: { children: ReactNode }) {
+import { createContext, useContext, useRef, useState } from 'react';
+const XrayContext = createContext({ on: false, toggle: () => {} });
+export function XrayProvider({ children }) {
   const [on, setOn] = useState(false);
   return <XrayContext.Provider value={{ on, toggle: () => setOn((v) => !v) }}>{children}</XrayContext.Provider>;
 }
-
 export const useXray = () => useContext(XrayContext);
-
 /**
  * Wraps a component. In X-ray mode it draws an outline with the component's
  * name and how many times it has rendered, so visitors can see memoisation
  * working: a memoised card keeps its count while its siblings re-render.
  */
-export function Xray({ name, children, block = true }: { name: string; children: ReactNode; block?: boolean }) {
+export function Xray({ name, children, block = true }) {
   const { on } = useXray();
   const renders = useRef(0);
   renders.current += 1;
@@ -32,7 +26,6 @@ export function Xray({ name, children, block = true }: { name: string; children:
     </Tag>
   );
 }
-
 export function XrayToggle() {
   const { on, toggle } = useXray();
   return (

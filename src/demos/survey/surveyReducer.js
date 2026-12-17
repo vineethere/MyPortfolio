@@ -1,26 +1,9 @@
-export type QuestionType = 'rating' | 'choice' | 'text';
-
-export type Question = { id: number; type: QuestionType; title: string; options: string[] };
-
-export type SurveyState = { title: string; questions: Question[]; nextId: number };
-
-export type SurveyAction =
-  | { type: 'setTitle'; title: string }
-  | { type: 'add'; questionType: QuestionType }
-  | { type: 'update'; id: number; title: string }
-  | { type: 'setOption'; id: number; index: number; value: string }
-  | { type: 'addOption'; id: number }
-  | { type: 'removeOption'; id: number; index: number }
-  | { type: 'move'; id: number; delta: -1 | 1 }
-  | { type: 'remove'; id: number };
-
-const DEFAULT_TITLES: Record<QuestionType, string> = {
+const DEFAULT_TITLES = {
   rating: 'How would you rate this?',
   choice: 'Which one do you prefer?',
   text: 'Anything else you would like to tell us?',
 };
-
-export const initialSurvey: SurveyState = {
+export const initialSurvey = {
   title: 'Team offsite feedback',
   nextId: 4,
   questions: [
@@ -29,15 +12,13 @@ export const initialSurvey: SurveyState = {
     { id: 3, type: 'text', title: 'What should we change next time?', options: [] },
   ],
 };
-
-const mapQ = (s: SurveyState, id: number, fn: (q: Question) => Question) => ({ ...s, questions: s.questions.map((q) => (q.id === id ? fn(q) : q)) });
-
-export function surveyReducer(state: SurveyState, action: SurveyAction): SurveyState {
+const mapQ = (s, id, fn) => ({ ...s, questions: s.questions.map((q) => (q.id === id ? fn(q) : q)) });
+export function surveyReducer(state, action) {
   switch (action.type) {
     case 'setTitle':
       return { ...state, title: action.title };
     case 'add': {
-      const q: Question = {
+      const q = {
         id: state.nextId,
         type: action.questionType,
         title: DEFAULT_TITLES[action.questionType],
@@ -52,7 +33,9 @@ export function surveyReducer(state: SurveyState, action: SurveyAction): SurveyS
     case 'addOption':
       return mapQ(state, action.id, (q) => ({ ...q, options: [...q.options, `Option ${q.options.length + 1}`] }));
     case 'removeOption':
-      return mapQ(state, action.id, (q) => (q.options.length <= 2 ? q : { ...q, options: q.options.filter((_, i) => i !== action.index) }));
+      return mapQ(state, action.id, (q) =>
+        q.options.length <= 2 ? q : { ...q, options: q.options.filter((_, i) => i !== action.index) },
+      );
     case 'move': {
       const i = state.questions.findIndex((q) => q.id === action.id);
       const j = i + action.delta;
@@ -65,9 +48,8 @@ export function surveyReducer(state: SurveyState, action: SurveyAction): SurveyS
       return { ...state, questions: state.questions.filter((q) => q.id !== action.id) };
   }
 }
-
 /** Fake responses with a fixed seed, so results look the same each time. */
-export function simulateResults(q: Question, count = 40): number[] {
+export function simulateResults(q, count = 40) {
   const buckets = q.type === 'rating' ? 5 : q.options.length;
   const counts = Array(buckets).fill(0);
   let seed = q.id * 9301 + q.title.length * 49297;

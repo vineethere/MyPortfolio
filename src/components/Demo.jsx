@@ -1,17 +1,8 @@
-import { Suspense, type ComponentType, type LazyExoticComponent } from 'react';
+import { Suspense } from 'react';
 import { useInView } from '../hooks/useInView';
-
-type Props = {
-  id: string;
-  title: string;
-  intro: string;
-  patterns: string[];
-  Component: LazyExoticComponent<ComponentType>;
-};
-
 /** A demo section. The demo's code is split out and only downloaded when you scroll near it. */
-export function Demo({ id, title, intro, patterns, Component }: Props) {
-  const [ref, inView] = useInView<HTMLDivElement>();
+export function Demo({ id, title, intro, patterns, Component }) {
+  const [ref, inView] = useInView();
   return (
     <section className="demo" id={id} aria-labelledby={`${id}-title`}>
       <div className="demo-head">

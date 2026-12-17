@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-
 /** True once the element has come within `margin` of the viewport. Stays true. */
-export function useInView<T extends Element>(margin = '300px') {
-  const ref = useRef<T>(null);
+export function useInView(margin = '300px') {
+  const ref = useRef(null);
   const [inView, setInView] = useState(false);
   useEffect(() => {
     const el = ref.current;
@@ -23,5 +22,5 @@ export function useInView<T extends Element>(margin = '300px') {
     io.observe(el);
     return () => io.disconnect();
   }, [margin, inView]);
-  return [ref, inView] as const;
+  return [ref, inView];
 }

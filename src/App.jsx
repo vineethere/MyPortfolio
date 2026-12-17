@@ -3,11 +3,16 @@ import { Demo } from './components/Demo';
 import { Hero } from './components/Hero';
 import { job, products, profile, repos, skills } from './data/profile';
 import { XrayProvider, XrayToggle } from './xray/Xray';
-
 // Code splitting: each demo is its own chunk, fetched when you scroll near it.
 const Storefront = lazy(() => import('./demos/store/Storefront'));
 const Booking = lazy(() => import('./demos/booking/Booking'));
 const SurveyBuilder = lazy(() => import('./demos/survey/SurveyBuilder'));
+// Feeds the pointer position to CSS so a soft light follows it across the card.
+function trackPointer(e) {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+}
 
 export default function App() {
   return (
@@ -36,8 +41,8 @@ export default function App() {
           <div className="section-head">
             <h2 id="demos-title">Three things I build, rebuilt for you to try</h2>
             <p>
-              Each one is modelled on the kind of flow I work on at Jio, rebuilt from scratch with made-up data. None of it is Jio’s
-              code or design.
+              Each one is modelled on the kind of flow I work on at Jio, rebuilt from scratch with made-up data. None of it is
+              Jio’s code or design.
             </p>
           </div>
 
@@ -45,21 +50,39 @@ export default function App() {
             id="store"
             title="A phone storefront with live pricing"
             intro="Filter, sort, switch storage and apply offers: the price, savings and monthly instalment update as you go. Add a phone and the cart total follows."
-            patterns={['Redux Toolkit slices', 'Memoised selectors', 'React.memo cards', 'View Transitions on filter', 'Animated numbers']}
+            patterns={[
+              'Redux Toolkit slices',
+              'Memoised selectors',
+              'React.memo cards',
+              'View Transitions on filter',
+              'Animated numbers',
+            ]}
             Component={Storefront}
           />
           <Demo
             id="booking"
             title="A booking flow that checks your area first"
             intro="Type a pincode and it checks service after you stop typing. Then pick a day and slot, review and confirm. Try 999999 to see how it handles a failed request."
-            patterns={['useReducer wizard', 'Debounced custom hook', 'AbortController for stale requests', 'Inline validation', 'Step transitions']}
+            patterns={[
+              'useReducer wizard',
+              'Debounced custom hook',
+              'AbortController for stale requests',
+              'Inline validation',
+              'Step transitions',
+            ]}
             Component={Booking}
           />
           <Demo
             id="survey"
             title="A survey builder with a live preview"
             intro="Edit, reorder and add questions on the left and the survey on the right updates as you type. Switch to results to see 40 sample answers charted."
-            patterns={['useReducer with typed actions', 'Controlled inputs', 'Derived state', 'Accessible radio groups', 'Animated bars']}
+            patterns={[
+              'useReducer with typed actions',
+              'Controlled inputs',
+              'Derived state',
+              'Accessible radio groups',
+              'Animated bars',
+            ]}
             Component={SurveyBuilder}
           />
         </section>
@@ -73,7 +96,7 @@ export default function App() {
           </div>
           <ul className="products">
             {products.map((p) => (
-              <li key={p.name} className="product">
+              <li key={p.name} className="product" onPointerMove={trackPointer}>
                 <div className="product-name">
                   <h3>{p.name}</h3>
                   <p>{p.where}</p>
@@ -144,36 +167,40 @@ export default function App() {
         </section>
 
         <section className="section contact" id="contact" aria-labelledby="contact-title">
-          <h2 id="contact-title">Let’s talk</h2>
-          <p className="lede">Hiring a frontend or full-stack engineer in Mumbai, Bengaluru or Pune? I can join within a month.</p>
-          <ul className="contact-links">
-            <li>
-              <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            </li>
-            <li>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-            </li>
-            <li>
-              <a href={profile.github} target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-            </li>
-            {profile.resumes.map((r) => (
-              <li key={r.href}>
-                <a href={r.href} download>
-                  {r.label}
+          <div className="contact-card">
+            <h2 id="contact-title">Let’s talk</h2>
+            <p className="lede">
+              Hiring a frontend or full-stack engineer in Mumbai, Bengaluru or Pune? I can join within a month.
+            </p>
+            <ul className="contact-links">
+              <li>
+                <a href={`mailto:${profile.email}`}>{profile.email}</a>
+              </li>
+              <li>
+                <a href={profile.linkedin} target="_blank" rel="noreferrer">
+                  LinkedIn
                 </a>
               </li>
-            ))}
-          </ul>
+              <li>
+                <a href={profile.github} target="_blank" rel="noreferrer">
+                  GitHub
+                </a>
+              </li>
+              {profile.resumes.map((r) => (
+                <li key={r.href}>
+                  <a href={r.href} download>
+                    {r.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </main>
 
       <footer className="site-footer">
         <p>
-          Built with React 19, TypeScript, Redux Toolkit and Vite. Tested with Vitest and Testing Library.{' '}
+          Built with React 19, JavaScript, Redux Toolkit and Vite. Tested with Vitest and Testing Library.{' '}
           <a href="https://github.com/vineethere/vineethere.github.io" target="_blank" rel="noreferrer">
             Source on GitHub
           </a>

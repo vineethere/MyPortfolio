@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
 /** Tweens from the previous value to `target` over `duration` ms. */
-export function useAnimatedNumber(target: number, duration = 450) {
+export function useAnimatedNumber(target, duration = 450) {
   const [value, setValue] = useState(target);
   const from = useRef(target);
   useEffect(() => {
@@ -15,7 +13,7 @@ export function useAnimatedNumber(target: number, duration = 450) {
     const start = performance.now();
     const begin = from.current;
     let frame = 0;
-    const tick = (now: number) => {
+    const tick = (now) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
       const next = begin + (target - begin) * eased;

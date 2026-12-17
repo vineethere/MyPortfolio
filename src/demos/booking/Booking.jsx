@@ -1,30 +1,18 @@
-import { useReducer, useState, type FormEvent } from 'react';
+import { useReducer, useState } from 'react';
 import { Xray } from '../../xray/Xray';
 import { isSlotFull, nextDays, SLOTS } from './api';
 import { usePincode } from './usePincode';
-
-type State = {
-  step: 0 | 1 | 2 | 3;
-  direction: 'forward' | 'back';
-  pincode: string;
-  address: string;
-  city: string;
-  dayIndex: number | null;
-  slotIndex: number | null;
-  reference: string;
+const initial = {
+  step: 0,
+  direction: 'forward',
+  pincode: '',
+  address: '',
+  city: '',
+  dayIndex: null,
+  slotIndex: null,
+  reference: '',
 };
-
-type Action =
-  | { type: 'field'; name: 'pincode' | 'address'; value: string }
-  | { type: 'confirmArea'; city: string }
-  | { type: 'pick'; dayIndex: number; slotIndex: number | null }
-  | { type: 'go'; step: State['step'] }
-  | { type: 'booked'; reference: string }
-  | { type: 'restart' };
-
-const initial: State = { step: 0, direction: 'forward', pincode: '', address: '', city: '', dayIndex: null, slotIndex: null, reference: '' };
-
-export function reducer(state: State, action: Action): State {
+export function reducer(state, action) {
   switch (action.type) {
     case 'field':
       return { ...state, [action.name]: action.value };
@@ -40,14 +28,11 @@ export function reducer(state: State, action: Action): State {
       return initial;
   }
 }
-
 const STEPS = ['Address', 'Time slot', 'Review'];
-const fmtDay = (d: Date) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
-
+const fmtDay = (d) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 export default function Booking() {
   const [state, dispatch] = useReducer(reducer, initial);
   const days = nextDays();
-
   return (
     <Xray name="BookingFlow">
       <div className="booking">
@@ -62,13 +47,16 @@ export default function Booking() {
     </Xray>
   );
 }
-
-function Progress({ step }: { step: number }) {
+function Progress({ step }) {
   return (
     <Xray name="Progress">
       <ol className="progress" aria-label="Booking progress">
         {STEPS.map((label, i) => (
-          <li key={label} className={i < step ? 'is-done' : i === step ? 'is-current' : ''} aria-current={i === step ? 'step' : undefined}>
+          <li
+            key={label}
+            className={i < step ? 'is-done' : i === step ? 'is-current' : ''}
+            aria-current={i === step ? 'step' : undefined}
+          >
             <span className="progress-dot" aria-hidden="true">
               {i < step ? '✓' : i + 1}
             </span>
@@ -79,21 +67,16 @@ function Progress({ step }: { step: number }) {
     </Xray>
   );
 }
-
-type StepProps = { state: State; dispatch: React.Dispatch<Action> };
-
-function AddressStep({ state, dispatch }: StepProps) {
+function AddressStep({ state, dispatch }) {
   const { state: check, retry } = usePincode(state.pincode);
   const [touched, setTouched] = useState(false);
   const serviceable = check.status === 'done' && check.result.serviceable;
   const addressError = touched && state.address.trim().length < 5 ? 'Enter your flat, building and street.' : '';
-
-  const submit = (e: FormEvent) => {
+  const submit = (e) => {
     e.preventDefault();
     setTouched(true);
     if (serviceable && state.address.trim().length >= 5) dispatch({ type: 'confirmArea', city: check.result.city });
   };
-
   return (
     <Xray name="AddressStep">
       <form className="form" onSubmit={submit} noValidate>
@@ -109,11 +92,18 @@ function AddressStep({ state, dispatch }: StepProps) {
             placeholder="e.g. 400050"
           />
         </label>
-        <p id="pin-status" className={`pin-status pin-${check.status === 'done' ? (serviceable ? 'yes' : 'no') : check.status}`} aria-live="polite">
+        <p
+          id="pin-status"
+          className={`pin-status pin-${check.status === 'done' ? (serviceable ? 'yes' : 'no') : check.status}`}
+          aria-live="polite"
+        >
           {check.status === 'idle' && 'Try 400050 (Mumbai), 411001 (Pune) or 560034 (Bengaluru).'}
           {check.status === 'invalid' && 'A pincode has 6 digits and does not start with 0.'}
           {check.status === 'checking' && 'Checking service in this area…'}
-          {check.status === 'done' && (serviceable ? `We serve ${check.result.city}.` : 'We don’t serve this pincode yet. Try a Mumbai, Pune or Bengaluru pincode.')}
+          {check.status === 'done' &&
+            (serviceable
+              ? `We serve ${check.result.city}.`
+              : 'We don’t serve this pincode yet. Try a Mumbai, Pune or Bengaluru pincode.')}
           {check.status === 'error' && (
             <>
               {check.message}{' '}
@@ -143,8 +133,7 @@ function AddressStep({ state, dispatch }: StepProps) {
     </Xray>
   );
 }
-
-function SlotStep({ state, dispatch, days }: StepProps & { days: Date[] }) {
+function SlotStep({ state, dispatch, days }) {
   const day = state.dayIndex ?? 0;
   return (
     <Xray name="SlotStep">
@@ -152,7 +141,14 @@ function SlotStep({ state, dispatch, days }: StepProps & { days: Date[] }) {
         <h4>When should our technician visit?</h4>
         <div className="days" role="radiogroup" aria-label="Day">
           {days.map((d, i) => (
-            <button key={i} type="button" role="radio" aria-checked={i === day} className={i === day ? 'is-on' : ''} onClick={() => dispatch({ type: 'pick', dayIndex: i, slotIndex: null })}>
+            <button
+              key={i}
+              type="button"
+              role="radio"
+              aria-checked={i === day}
+              className={i === day ? 'is-on' : ''}
+              onClick={() => dispatch({ type: 'pick', dayIndex: i, slotIndex: null })}
+            >
               {fmtDay(d)}
             </button>
           ))}
@@ -162,7 +158,15 @@ function SlotStep({ state, dispatch, days }: StepProps & { days: Date[] }) {
             const full = isSlotFull(days[day], i);
             const on = state.dayIndex === day && state.slotIndex === i;
             return (
-              <button key={s} type="button" role="radio" aria-checked={on} disabled={full} className={on ? 'is-on' : ''} onClick={() => dispatch({ type: 'pick', dayIndex: day, slotIndex: i })}>
+              <button
+                key={s}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                disabled={full}
+                className={on ? 'is-on' : ''}
+                onClick={() => dispatch({ type: 'pick', dayIndex: day, slotIndex: i })}
+              >
                 {s}
                 <span className="slot-note">{full ? 'Full' : 'Available'}</span>
               </button>
@@ -173,7 +177,12 @@ function SlotStep({ state, dispatch, days }: StepProps & { days: Date[] }) {
           <button type="button" className="button" onClick={() => dispatch({ type: 'go', step: 0 })}>
             Back
           </button>
-          <button type="button" className="button button-primary" disabled={state.slotIndex === null} onClick={() => dispatch({ type: 'go', step: 2 })}>
+          <button
+            type="button"
+            className="button button-primary"
+            disabled={state.slotIndex === null}
+            onClick={() => dispatch({ type: 'go', step: 2 })}
+          >
             Review booking
           </button>
         </div>
@@ -181,8 +190,7 @@ function SlotStep({ state, dispatch, days }: StepProps & { days: Date[] }) {
     </Xray>
   );
 }
-
-function ReviewStep({ state, dispatch, days }: StepProps & { days: Date[] }) {
+function ReviewStep({ state, dispatch, days }) {
   const [booking, setBooking] = useState(false);
   const confirm = () => {
     setBooking(true);
@@ -199,7 +207,7 @@ function ReviewStep({ state, dispatch, days }: StepProps & { days: Date[] }) {
           </dd>
           <dt>Visit</dt>
           <dd>
-            {fmtDay(days[state.dayIndex!])}, {SLOTS[state.slotIndex!]}
+            {fmtDay(days[state.dayIndex])}, {SLOTS[state.slotIndex]}
           </dd>
         </dl>
         <div className="form-actions">
@@ -214,8 +222,7 @@ function ReviewStep({ state, dispatch, days }: StepProps & { days: Date[] }) {
     </Xray>
   );
 }
-
-function Done({ state, dispatch, days }: StepProps & { days: Date[] }) {
+function Done({ state, dispatch, days }) {
   return (
     <Xray name="Confirmation">
       <div className="form done" role="status">
@@ -224,7 +231,8 @@ function Done({ state, dispatch, days }: StepProps & { days: Date[] }) {
         </span>
         <h4>Booked</h4>
         <p>
-          Reference <strong>{state.reference}</strong>. A technician will visit on {fmtDay(days[state.dayIndex!])}, {SLOTS[state.slotIndex!]}.
+          Reference <strong>{state.reference}</strong>. A technician will visit on {fmtDay(days[state.dayIndex])},{' '}
+          {SLOTS[state.slotIndex]}.
         </p>
         <button type="button" className="button" onClick={() => dispatch({ type: 'restart' })}>
           Book another move

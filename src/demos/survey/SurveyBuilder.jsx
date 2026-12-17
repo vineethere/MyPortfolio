@@ -1,13 +1,9 @@
 import { useReducer, useState } from 'react';
 import { Xray } from '../../xray/Xray';
-import { initialSurvey, simulateResults, surveyReducer, type Question, type QuestionType, type SurveyAction } from './surveyReducer';
-
-type Mode = 'preview' | 'results';
-
+import { initialSurvey, simulateResults, surveyReducer } from './surveyReducer';
 export default function SurveyBuilder() {
   const [survey, dispatch] = useReducer(surveyReducer, initialSurvey);
-  const [mode, setMode] = useState<Mode>('preview');
-
+  const [mode, setMode] = useState('preview');
   return (
     <Xray name="SurveyBuilder">
       <div className="survey">
@@ -23,7 +19,7 @@ export default function SurveyBuilder() {
               ))}
             </ol>
             <div className="add-row" role="group" aria-label="Add a question">
-              {(['rating', 'choice', 'text'] as QuestionType[]).map((t) => (
+              {['rating', 'choice', 'text'].map((t) => (
                 <button key={t} type="button" className="button" onClick={() => dispatch({ type: 'add', questionType: t })}>
                   Add {t === 'rating' ? 'rating' : t === 'choice' ? 'multiple choice' : 'text answer'}
                 </button>
@@ -35,7 +31,7 @@ export default function SurveyBuilder() {
         <Xray name="Preview">
           <div className="preview">
             <div className="segmented" role="tablist" aria-label="Preview mode">
-              {(['preview', 'results'] as Mode[]).map((m) => (
+              {['preview', 'results'].map((m) => (
                 <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}>
                   {m === 'preview' ? 'What people see' : 'Results (40 sample answers)'}
                 </button>
@@ -54,32 +50,60 @@ export default function SurveyBuilder() {
     </Xray>
   );
 }
-
-function QuestionEditor({ q, index, last, dispatch }: { q: Question; index: number; last: boolean; dispatch: React.Dispatch<SurveyAction> }) {
+function QuestionEditor({ q, index, last, dispatch }) {
   return (
     <li className="q-editor">
       <Xray name="QuestionEditor">
         <div className="q-head">
-          <span className="q-type">{q.type === 'rating' ? 'Rating 1–5' : q.type === 'choice' ? 'Multiple choice' : 'Text answer'}</span>
+          <span className="q-type">
+            {q.type === 'rating' ? 'Rating 1–5' : q.type === 'choice' ? 'Multiple choice' : 'Text answer'}
+          </span>
           <span className="q-tools">
-            <button type="button" aria-label={`Move question ${index + 1} up`} disabled={index === 0} onClick={() => dispatch({ type: 'move', id: q.id, delta: -1 })}>
+            <button
+              type="button"
+              aria-label={`Move question ${index + 1} up`}
+              disabled={index === 0}
+              onClick={() => dispatch({ type: 'move', id: q.id, delta: -1 })}
+            >
               ↑
             </button>
-            <button type="button" aria-label={`Move question ${index + 1} down`} disabled={last} onClick={() => dispatch({ type: 'move', id: q.id, delta: 1 })}>
+            <button
+              type="button"
+              aria-label={`Move question ${index + 1} down`}
+              disabled={last}
+              onClick={() => dispatch({ type: 'move', id: q.id, delta: 1 })}
+            >
               ↓
             </button>
-            <button type="button" aria-label={`Delete question ${index + 1}`} onClick={() => dispatch({ type: 'remove', id: q.id })}>
+            <button
+              type="button"
+              aria-label={`Delete question ${index + 1}`}
+              onClick={() => dispatch({ type: 'remove', id: q.id })}
+            >
               ✕
             </button>
           </span>
         </div>
-        <input aria-label={`Question ${index + 1}`} value={q.title} onChange={(e) => dispatch({ type: 'update', id: q.id, title: e.target.value })} />
+        <input
+          aria-label={`Question ${index + 1}`}
+          value={q.title}
+          onChange={(e) => dispatch({ type: 'update', id: q.id, title: e.target.value })}
+        />
         {q.type === 'choice' && (
           <ul className="options">
             {q.options.map((o, i) => (
               <li key={i}>
-                <input aria-label={`Option ${i + 1}`} value={o} onChange={(e) => dispatch({ type: 'setOption', id: q.id, index: i, value: e.target.value })} />
-                <button type="button" aria-label={`Remove option ${i + 1}`} disabled={q.options.length <= 2} onClick={() => dispatch({ type: 'removeOption', id: q.id, index: i })}>
+                <input
+                  aria-label={`Option ${i + 1}`}
+                  value={o}
+                  onChange={(e) => dispatch({ type: 'setOption', id: q.id, index: i, value: e.target.value })}
+                />
+                <button
+                  type="button"
+                  aria-label={`Remove option ${i + 1}`}
+                  disabled={q.options.length <= 2}
+                  onClick={() => dispatch({ type: 'removeOption', id: q.id, index: i })}
+                >
                   ✕
                 </button>
               </li>
@@ -95,8 +119,7 @@ function QuestionEditor({ q, index, last, dispatch }: { q: Question; index: numb
     </li>
   );
 }
-
-function PreviewQuestion({ q, n }: { q: Question; n: number }) {
+function PreviewQuestion({ q, n }) {
   const [rating, setRating] = useState(0);
   const name = `q-${q.id}`;
   return (
@@ -107,7 +130,15 @@ function PreviewQuestion({ q, n }: { q: Question; n: number }) {
       {q.type === 'rating' && (
         <div className="stars" role="radiogroup" aria-label={q.title}>
           {[1, 2, 3, 4, 5].map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={rating === v} aria-label={`${v} out of 5`} className={v <= rating ? 'is-on' : ''} onClick={() => setRating(v)}>
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={rating === v}
+              aria-label={`${v} out of 5`}
+              className={v <= rating ? 'is-on' : ''}
+              onClick={() => setRating(v)}
+            >
               ★
             </button>
           ))}
@@ -123,8 +154,7 @@ function PreviewQuestion({ q, n }: { q: Question; n: number }) {
     </fieldset>
   );
 }
-
-function Results({ q, n }: { q: Question; n: number }) {
+function Results({ q, n }) {
   if (q.type === 'text') {
     return (
       <div className="pq">

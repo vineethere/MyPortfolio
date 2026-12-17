@@ -7,8 +7,7 @@ import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource-variable/jetbrains-mono';
 import './styles.css';
 import App from './App';
-
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
   </StrictMode>,

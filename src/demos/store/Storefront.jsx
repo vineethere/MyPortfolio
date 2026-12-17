@@ -1,9 +1,9 @@
-import { memo, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { Xray } from '../../xray/Xray';
 import { useAnimatedNumber } from '../../hooks/useAnimatedNumber';
-import { brands, products, type Product } from './data';
+import { brands, products } from './data';
 import { priceFor, rupees, EMI_MONTHS } from './pricing';
 import {
   cartActions,
@@ -14,20 +14,15 @@ import {
   selectCartTotal,
   selectOffers,
   selectVisibleProducts,
-  type Sort,
-  type StoreState,
 } from './store';
-
-const useStoreSelector = <T,>(fn: (s: StoreState) => T) => useSelector(fn);
-
+const useStoreSelector = (fn) => useSelector(fn);
 /** Animates list changes with the View Transitions API where the browser supports it. */
-function withTransition(update: () => void) {
+function withTransition(update) {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  const doc = document;
   if (doc.startViewTransition && !reduced) doc.startViewTransition(() => flushSync(update));
   else update();
 }
-
 export default function Storefront() {
   const store = useMemo(makeStore, []);
   return (
@@ -45,7 +40,6 @@ export default function Storefront() {
     </Provider>
   );
 }
-
 function Toolbar() {
   const dispatch = useDispatch();
   const count = useStoreSelector(selectCartCount);
@@ -55,7 +49,7 @@ function Toolbar() {
       <div className="store-toolbar">
         <label className="field-inline">
           Sort by
-          <select value={sort} onChange={(e) => withTransition(() => dispatch(filterActions.setSort(e.target.value as Sort)))}>
+          <select value={sort} onChange={(e) => withTransition(() => dispatch(filterActions.setSort(e.target.value)))}>
             <option value="popular">Popularity</option>
             <option value="low">Price: low to high</option>
             <option value="high">Price: high to low</option>
@@ -63,7 +57,7 @@ function Toolbar() {
         </label>
         <button type="button" className="cart-button" onClick={() => dispatch(cartActions.setOpen(true))}>
           Cart
-          <span key={count} className="cart-count" aria-label={`${count} ${count === 1 ? "item" : "items"} in cart`}>
+          <span key={count} className="cart-count" aria-label={`${count} ${count === 1 ? 'item' : 'items'} in cart`}>
             {count}
           </span>
         </button>
@@ -71,7 +65,6 @@ function Toolbar() {
     </Xray>
   );
 }
-
 function Filters() {
   const dispatch = useDispatch();
   const f = useStoreSelector((s) => s.filters);
@@ -83,7 +76,11 @@ function Filters() {
           <div className="chips">
             {brands.map((b) => (
               <label key={b} className={`chip${f.brands.includes(b) ? ' is-on' : ''}`}>
-                <input type="checkbox" checked={f.brands.includes(b)} onChange={() => withTransition(() => dispatch(filterActions.toggleBrand(b)))} />
+                <input
+                  type="checkbox"
+                  checked={f.brands.includes(b)}
+                  onChange={() => withTransition(() => dispatch(filterActions.toggleBrand(b)))}
+                />
                 {b}
               </label>
             ))}
@@ -117,7 +114,6 @@ function Filters() {
     </Xray>
   );
 }
-
 function ProductGrid() {
   const list = useStoreSelector(selectVisibleProducts);
   const dispatch = useDispatch();
@@ -143,26 +139,23 @@ function ProductGrid() {
     </Xray>
   );
 }
-
 /** Memoised: adding to the cart doesn't re-render every card. Watch the counts in X-ray mode. */
-const ProductCard = memo(function ProductCard({ product }: { product: Product }) {
+const ProductCard = memo(function ProductCard({ product }) {
   const dispatch = useDispatch();
   const offers = useStoreSelector(selectOffers);
   const [storageIndex, setStorageIndex] = useState(0);
   const [added, setAdded] = useState(false);
   const price = priceFor(product, storageIndex, offers);
   const shown = useAnimatedNumber(price.final);
-
   const add = () => {
     dispatch(cartActions.add({ id: product.id, storageIndex }));
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1200);
   };
-
   return (
     <li className="card" style={{ viewTransitionName: `card-${product.id}` }}>
       <Xray name="ProductCard">
-        <div className="phone" style={{ '--phone': product.colour } as CSSProperties} aria-hidden="true">
+        <div className="phone" style={{ '--phone': product.colour }} aria-hidden="true">
           <span className="phone-camera" />
         </div>
         <h4>{product.name}</h4>
@@ -200,17 +193,22 @@ const ProductCard = memo(function ProductCard({ product }: { product: Product })
     </li>
   );
 });
-
 function CartDrawer() {
   const dispatch = useDispatch();
   const { lines, open } = useStoreSelector((s) => s.cart);
   const offers = useStoreSelector(selectOffers);
   const total = useStoreSelector(selectCartTotal);
   const shownTotal = useAnimatedNumber(total);
-
   return (
     <Xray name="CartDrawer">
-      <div className={`drawer${open ? ' is-open' : ''}`} role="dialog" aria-modal="false" aria-label="Cart" aria-hidden={!open} inert={!open}>
+      <div
+        className={`drawer${open ? ' is-open' : ''}`}
+        role="dialog"
+        aria-modal="false"
+        aria-label="Cart"
+        aria-hidden={!open}
+        inert={!open}
+      >
         <div className="drawer-head">
           <h4>Your cart</h4>
           <button type="button" className="button" onClick={() => dispatch(cartActions.setOpen(false))}>
@@ -222,18 +220,26 @@ function CartDrawer() {
         ) : (
           <ul className="cart-lines">
             {lines.map((l, i) => {
-              const p = products.find((x) => x.id === l.id)!;
+              const p = products.find((x) => x.id === l.id);
               return (
                 <li key={`${l.id}-${l.storageIndex}`}>
                   <span>
                     {p.name} <span className="muted">{p.storage[l.storageIndex].label}</span>
                   </span>
                   <span className="qty">
-                    <button type="button" aria-label={`Remove one ${p.name}`} onClick={() => dispatch(cartActions.changeQty({ index: i, delta: -1 }))}>
+                    <button
+                      type="button"
+                      aria-label={`Remove one ${p.name}`}
+                      onClick={() => dispatch(cartActions.changeQty({ index: i, delta: -1 }))}
+                    >
                       −
                     </button>
                     {l.qty}
-                    <button type="button" aria-label={`Add one ${p.name}`} onClick={() => dispatch(cartActions.changeQty({ index: i, delta: 1 }))}>
+                    <button
+                      type="button"
+                      aria-label={`Add one ${p.name}`}
+                      onClick={() => dispatch(cartActions.changeQty({ index: i, delta: 1 }))}
+                    >
                       +
                     </button>
                   </span>

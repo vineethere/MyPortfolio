@@ -1,9 +1,14 @@
 import { products } from '../demos/store/data';
 import { priceFor, rupees } from '../demos/store/pricing';
-import { cartActions, filterActions, makeStore, selectCartCount, selectCartTotal, selectVisibleProducts } from '../demos/store/store';
-
-const air = products.find((p) => p.id === 'n1')!;
-
+import {
+  cartActions,
+  filterActions,
+  makeStore,
+  selectCartCount,
+  selectCartTotal,
+  selectVisibleProducts,
+} from '../demos/store/store';
+const air = products.find((p) => p.id === 'n1');
 describe('priceFor', () => {
   it('returns the list price with no offers', () => {
     expect(priceFor(air, 0, { exchange: false, bank: false }).final).toBe(18999);
@@ -25,12 +30,15 @@ describe('priceFor', () => {
     expect(rupees(123456)).toBe('₹1,23,456');
   });
 });
-
 describe('store', () => {
   it('filters by brand and price, and sorts', () => {
     const store = makeStore();
     store.dispatch(filterActions.toggleBrand('Orbit'));
-    expect(selectVisibleProducts(store.getState()).map((p) => p.id).sort()).toEqual(['o1', 'o2']);
+    expect(
+      selectVisibleProducts(store.getState())
+        .map((p) => p.id)
+        .sort(),
+    ).toEqual(['o1', 'o2']);
     store.dispatch(filterActions.setMaxPrice(20000));
     expect(selectVisibleProducts(store.getState()).map((p) => p.id)).toEqual(['o1']);
     store.dispatch(filterActions.reset());
@@ -38,14 +46,12 @@ describe('store', () => {
     const prices = selectVisibleProducts(store.getState()).map((p) => p.price);
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
   });
-
   it('memoises the visible list while filters are unchanged', () => {
     const store = makeStore();
     const first = selectVisibleProducts(store.getState());
     store.dispatch(cartActions.setOpen(true));
     expect(selectVisibleProducts(store.getState())).toBe(first);
   });
-
   it('merges cart lines and removes a line at zero', () => {
     const store = makeStore();
     store.dispatch(cartActions.add({ id: 'n1', storageIndex: 0 }));
@@ -57,7 +63,6 @@ describe('store', () => {
     store.dispatch(cartActions.changeQty({ index: 1, delta: -1 }));
     expect(store.getState().cart.lines).toHaveLength(1);
   });
-
   it('recalculates the cart total when an offer is switched on', () => {
     const store = makeStore();
     store.dispatch(cartActions.add({ id: 'n1', storageIndex: 0 }));

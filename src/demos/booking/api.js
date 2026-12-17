@@ -1,14 +1,10 @@
-// A fake serviceability API with network delay, cancellation and a failure mode.
-export type Serviceability = { serviceable: boolean; city: string };
-
-const AREAS: [prefix: string, city: string][] = [
+const AREAS = [
   ['400', 'Mumbai'],
   ['410', 'Navi Mumbai'],
   ['411', 'Pune'],
   ['560', 'Bengaluru'],
 ];
-
-export function checkServiceability(pincode: string, signal?: AbortSignal): Promise<Serviceability> {
+export function checkServiceability(pincode, signal) {
   return new Promise((resolve, reject) => {
     const t = window.setTimeout(() => {
       if (pincode.startsWith('999')) return reject(new Error('The service did not respond.'));
@@ -21,9 +17,7 @@ export function checkServiceability(pincode: string, signal?: AbortSignal): Prom
     });
   });
 }
-
-export const SLOTS = ['9 am – 12 pm', '12 pm – 3 pm', '3 pm – 6 pm'] as const;
-
+export const SLOTS = ['9 am – 12 pm', '12 pm – 3 pm', '3 pm – 6 pm'];
 /** The next `count` days starting tomorrow. */
 export function nextDays(count = 6, from = new Date()) {
   return Array.from({ length: count }, (_, i) => {
@@ -32,6 +26,5 @@ export function nextDays(count = 6, from = new Date()) {
     return d;
   });
 }
-
 /** Deterministic availability so the demo looks the same on every visit. */
-export const isSlotFull = (day: Date, slotIndex: number) => (day.getDate() + slotIndex * 2) % 5 === 0;
+export const isSlotFull = (day, slotIndex) => (day.getDate() + slotIndex * 2) % 5 === 0;
