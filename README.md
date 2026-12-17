@@ -2,7 +2,7 @@
 
 My portfolio, in a dark midnight theme. Instead of screenshots, it has two small React apps you can use, modelled on the kinds of flows I build at Jio Platforms. Both are rebuilt from scratch with made-up data; none of it is Jio's code or design.
 
-**Live:** https://vineethere.github.io
+**Live:** https://vineet-arora-tech.aipoweredqr.workers.dev
 
 ## The demos
 
