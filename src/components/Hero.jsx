@@ -5,7 +5,6 @@ const CITIES = ['Mumbai', 'Bengaluru', 'Pune'];
 
 const SCREENS = [
   { id: 'store', label: 'Shop', Screen: ShopScreen },
-  { id: 'booking', label: 'Book', Screen: BookScreen },
   { id: 'survey', label: 'Survey', Screen: SurveyScreen },
 ];
 
@@ -38,7 +37,7 @@ export function Hero() {
           Available, can join within a month
         </p>
         <h1 id="hero-title">{profile.name}</h1>
-        <p className="hero-sub">Frontend engineer. I build the React screens people use to buy, book and give feedback.</p>
+        <p className="hero-sub">Frontend engineer. I build the React screens people use to shop, compare and give feedback.</p>
         <p className="hero-city">
           Open to frontend and full-stack roles in{' '}
           <span className="city-slot">
@@ -48,8 +47,8 @@ export function Hero() {
           </span>
         </p>
         <p className="lede">
-          Three years at Jio Platforms on Jio.com, MyJio and internal tools. The demos below are live React apps: use them, then
-          switch on X-ray to see every component and how often it renders.
+          Three years at Jio Platforms on Jio.com, MyJio and internal tools. The demos below are live React apps you can use right
+          here.
         </p>
         <div className="hero-actions">
           <a className="button button-primary" href="#demos">
@@ -64,7 +63,12 @@ export function Hero() {
       <div className="showcase" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         <div className="device">
           <div className="device-notch" aria-hidden="true" />
-          <a key={id} className="device-screen" href={`#${id}`} aria-label={`Open the ${SCREENS[screen].label.toLowerCase()} demo`}>
+          <a
+            key={id}
+            className="device-screen"
+            href={`#${id}`}
+            aria-label={`Open the ${SCREENS[screen].label.toLowerCase()} demo`}
+          >
             <Screen />
           </a>
         </div>
@@ -120,30 +124,6 @@ function ShopScreen() {
         <span>You save</span>
         <b>₹8,500</b>
       </span>
-    </div>
-  );
-}
-
-function BookScreen() {
-  return (
-    <div className="mini mini-book">
-      <div className="mini-steps" aria-hidden="true">
-        <span className="is-done" />
-        <span className="is-on" />
-        <span />
-      </div>
-      <b className="mini-title">Where are you moving to?</b>
-      <span className="mini-input">
-        <span className="typed">400050</span>
-      </span>
-      <span className="mini-ok">✓ We serve Mumbai</span>
-      <b className="mini-title">Pick a slot</b>
-      <span className="mini-slots">
-        <span>9 am</span>
-        <span className="is-on">12 pm</span>
-        <span className="is-full">3 pm</span>
-      </span>
-      <span className="mini-cta">Review booking</span>
     </div>
   );
 }

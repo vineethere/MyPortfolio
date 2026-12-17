@@ -2,10 +2,8 @@ import { lazy } from 'react';
 import { Demo } from './components/Demo';
 import { Hero } from './components/Hero';
 import { job, products, profile, repos, skills } from './data/profile';
-import { XrayProvider, XrayToggle } from './xray/Xray';
 // Code splitting: each demo is its own chunk, fetched when you scroll near it.
 const Storefront = lazy(() => import('./demos/store/Storefront'));
-const Booking = lazy(() => import('./demos/booking/Booking'));
 const SurveyBuilder = lazy(() => import('./demos/survey/SurveyBuilder'));
 // Feeds the pointer position to CSS so a soft light follows it across the card.
 function trackPointer(e) {
@@ -16,7 +14,7 @@ function trackPointer(e) {
 
 export default function App() {
   return (
-    <XrayProvider>
+    <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -30,7 +28,6 @@ export default function App() {
             <a href="#work">Work</a>
             <a href="#contact">Contact</a>
           </nav>
-          <XrayToggle />
         </div>
       </header>
 
@@ -39,7 +36,7 @@ export default function App() {
 
         <section className="section demos" id="demos" aria-labelledby="demos-title">
           <div className="section-head">
-            <h2 id="demos-title">Three things I build, rebuilt for you to try</h2>
+            <h2 id="demos-title">Two things I build, rebuilt for you to try</h2>
             <p>
               Each one is modelled on the kind of flow I work on at Jio, rebuilt from scratch with made-up data. None of it is
               Jio’s code or design.
@@ -60,24 +57,11 @@ export default function App() {
             Component={Storefront}
           />
           <Demo
-            id="booking"
-            title="A booking flow that checks your area first"
-            intro="Type a pincode and it checks service after you stop typing. Then pick a day and slot, review and confirm. Try 999999 to see how it handles a failed request."
-            patterns={[
-              'useReducer wizard',
-              'Debounced custom hook',
-              'AbortController for stale requests',
-              'Inline validation',
-              'Step transitions',
-            ]}
-            Component={Booking}
-          />
-          <Demo
             id="survey"
             title="A survey builder with a live preview"
             intro="Edit, reorder and add questions on the left and the survey on the right updates as you type. Switch to results to see 40 sample answers charted."
             patterns={[
-              'useReducer with typed actions',
+              'useReducer with action objects',
               'Controlled inputs',
               'Derived state',
               'Accessible radio groups',
@@ -206,6 +190,6 @@ export default function App() {
           </a>
         </p>
       </footer>
-    </XrayProvider>
+    </>
   );
 }

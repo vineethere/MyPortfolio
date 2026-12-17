@@ -1,14 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Storefront from '../demos/store/Storefront';
-import { XrayProvider, XrayToggle } from '../xray/Xray';
 function renderStore() {
-  return render(
-    <XrayProvider>
-      <XrayToggle />
-      <Storefront />
-    </XrayProvider>,
-  );
+  return render(<Storefront />);
 }
 describe('<Storefront />', () => {
   it('filters by brand', async () => {
@@ -29,13 +23,5 @@ describe('<Storefront />', () => {
     const drawer = screen.getByRole('dialog', { name: 'Cart' });
     expect(within(drawer).getAllByRole('listitem')).toHaveLength(1);
     expect(within(drawer).getByRole('listitem')).toHaveTextContent('Orbit Lite');
-  });
-  it('X-ray labels components and counts renders', async () => {
-    const user = userEvent.setup();
-    const { container } = renderStore();
-    expect(container.querySelector('.xray-tag')).toBeNull();
-    await user.click(screen.getByRole('button', { name: /x-ray/i }));
-    expect(screen.getByRole('button', { name: /x-ray/i })).toHaveAttribute('aria-pressed', 'true');
-    expect(container.querySelectorAll('.xray-tag').length).toBeGreaterThan(0);
   });
 });

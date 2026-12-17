@@ -1,59 +1,52 @@
 import { useReducer, useState } from 'react';
-import { Xray } from '../../xray/Xray';
 import { initialSurvey, simulateResults, surveyReducer } from './surveyReducer';
 export default function SurveyBuilder() {
   const [survey, dispatch] = useReducer(surveyReducer, initialSurvey);
   const [mode, setMode] = useState('preview');
   return (
-    <Xray name="SurveyBuilder">
-      <div className="survey">
-        <Xray name="Editor">
-          <div className="editor">
-            <label className="field">
-              Survey title
-              <input value={survey.title} onChange={(e) => dispatch({ type: 'setTitle', title: e.target.value })} />
-            </label>
-            <ol className="questions">
-              {survey.questions.map((q, i) => (
-                <QuestionEditor key={q.id} q={q} index={i} last={i === survey.questions.length - 1} dispatch={dispatch} />
-              ))}
-            </ol>
-            <div className="add-row" role="group" aria-label="Add a question">
-              {['rating', 'choice', 'text'].map((t) => (
-                <button key={t} type="button" className="button" onClick={() => dispatch({ type: 'add', questionType: t })}>
-                  Add {t === 'rating' ? 'rating' : t === 'choice' ? 'multiple choice' : 'text answer'}
-                </button>
-              ))}
-            </div>
-          </div>
-        </Xray>
-
-        <Xray name="Preview">
-          <div className="preview">
-            <div className="segmented" role="tablist" aria-label="Preview mode">
-              {['preview', 'results'].map((m) => (
-                <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}>
-                  {m === 'preview' ? 'What people see' : 'Results (40 sample answers)'}
-                </button>
-              ))}
-            </div>
-            <div className="preview-sheet">
-              <h4>{survey.title || 'Untitled survey'}</h4>
-              {survey.questions.length === 0 && <p className="muted">Add a question on the left to see it here.</p>}
-              {survey.questions.map((q, i) =>
-                mode === 'preview' ? <PreviewQuestion key={q.id} q={q} n={i + 1} /> : <Results key={q.id} q={q} n={i + 1} />,
-              )}
-            </div>
-          </div>
-        </Xray>
+    <div className="survey">
+      <div className="editor">
+        <label className="field">
+          Survey title
+          <input value={survey.title} onChange={(e) => dispatch({ type: 'setTitle', title: e.target.value })} />
+        </label>
+        <ol className="questions">
+          {survey.questions.map((q, i) => (
+            <QuestionEditor key={q.id} q={q} index={i} last={i === survey.questions.length - 1} dispatch={dispatch} />
+          ))}
+        </ol>
+        <div className="add-row" role="group" aria-label="Add a question">
+          {['rating', 'choice', 'text'].map((t) => (
+            <button key={t} type="button" className="button" onClick={() => dispatch({ type: 'add', questionType: t })}>
+              Add {t === 'rating' ? 'rating' : t === 'choice' ? 'multiple choice' : 'text answer'}
+            </button>
+          ))}
+        </div>
       </div>
-    </Xray>
+
+      <div className="preview">
+        <div className="segmented" role="tablist" aria-label="Preview mode">
+          {['preview', 'results'].map((m) => (
+            <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}>
+              {m === 'preview' ? 'What people see' : 'Results (40 sample answers)'}
+            </button>
+          ))}
+        </div>
+        <div className="preview-sheet">
+          <h4>{survey.title || 'Untitled survey'}</h4>
+          {survey.questions.length === 0 && <p className="muted">Add a question on the left to see it here.</p>}
+          {survey.questions.map((q, i) =>
+            mode === 'preview' ? <PreviewQuestion key={q.id} q={q} n={i + 1} /> : <Results key={q.id} q={q} n={i + 1} />,
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 function QuestionEditor({ q, index, last, dispatch }) {
   return (
     <li className="q-editor">
-      <Xray name="QuestionEditor">
+      <div className="q-body">
         <div className="q-head">
           <span className="q-type">
             {q.type === 'rating' ? 'Rating 1–5' : q.type === 'choice' ? 'Multiple choice' : 'Text answer'}
@@ -115,7 +108,7 @@ function QuestionEditor({ q, index, last, dispatch }) {
             </li>
           </ul>
         )}
-      </Xray>
+      </div>
     </li>
   );
 }
