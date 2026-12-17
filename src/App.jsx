@@ -184,10 +184,7 @@ export default function App() {
 
       <footer className="site-footer">
         <p>
-          Built with React 19, JavaScript, Redux Toolkit and Vite. Tested with Vitest and Testing Library.{' '}
-          <a href="https://github.com/vineethere/vineethere.github.io" target="_blank" rel="noreferrer">
-            Source on GitHub
-          </a>
+          Built with React 19, JavaScript, Redux Toolkit and Vite. Tested with Vitest and Testing Library.
         </p>
       </footer>
     </>
