@@ -28,4 +28,4 @@ npm run build    # production build
 
 React 19, JavaScript (ES modules, JSX), Redux Toolkit, Vite, Vitest, Testing Library. No UI library. Fonts are self-hosted with Fontsource. GitHub Actions runs the tests and deploys to GitHub Pages on every push to `main`.
 
-I'm open to frontend and full-stack roles in Mumbai, Bengaluru and Pune: [vineetarora2001@gmail.com](mailto:vineetarora2001@gmail.com).
+I'm open to frontend and full-stack roles in Mumbai, Bengaluru, Pune and Hyderabad: [vineetarora2001@gmail.com](mailto:vineetarora2001@gmail.com).

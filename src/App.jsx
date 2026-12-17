@@ -154,7 +154,7 @@ export default function App() {
           <div className="contact-card">
             <h2 id="contact-title">Let’s talk</h2>
             <p className="lede">
-              Hiring a frontend or full-stack engineer in Mumbai, Bengaluru or Pune? I can join within a month.
+              Hiring a frontend or full-stack engineer in Mumbai, Bengaluru, Pune or Hyderabad? I can join within a month.
             </p>
             <ul className="contact-links">
               <li>

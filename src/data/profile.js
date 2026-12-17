@@ -7,14 +7,14 @@ export const profile = {
   github: 'https://github.com/vineethere',
   linkedin: 'https://linkedin.com/in/vineet-arora-tech',
   location: 'Mumbai, India',
-  lookingFor: 'Open to frontend and full-stack roles in Mumbai, Bengaluru and Pune',
+  lookingFor: 'Open to frontend and full-stack roles in Mumbai, Bengaluru, Pune and Hyderabad',
   resumes: [
     { label: 'Frontend resume (PDF)', href: '/Vineet_Arora_Resume_Frontend.pdf' },
     { label: 'Full-stack resume (PDF)', href: '/Vineet_Arora_Resume_FullStack.pdf' },
   ],
 };
 export const job = {
-  title: 'Software Engineer',
+  title: 'Software Developer',
   company: 'Jio Platforms Limited',
   period: 'Oct 2023 – present',
   place: 'Navi Mumbai',
@@ -27,9 +27,9 @@ export const products = [
     work: 'Product discovery and listing flows, dynamic pricing display, and third-party integrations in the purchase journey.',
   },
   {
-    name: 'JioFiber Home Move',
+    name: 'Jio AirFiber booking page',
     where: 'Jio.com',
-    work: 'A self-service relocation journey in React: serviceability lookup, relocation request and appointment booking, with loading, validation and error states so customers can move without calling support.',
+    work: 'The AirFiber booking journey in React, with Google Maps location selection and third-party plugin integrations, plus loading, validation and error states.',
   },
   {
     name: 'Jio.com and MyJio',

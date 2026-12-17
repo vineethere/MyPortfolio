@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { profile } from '../data/profile';
 
-const CITIES = ['Mumbai', 'Bengaluru', 'Pune'];
+const CITIES = ['Mumbai', 'Bengaluru', 'Pune', 'Hyderabad'];
 
 const SCREENS = [
   { id: 'store', label: 'Shop', Screen: ShopScreen },
